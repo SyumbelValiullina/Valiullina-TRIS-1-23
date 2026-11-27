@@ -1,0 +1,123 @@
+{
+  "info": {
+    "name": "Requests API (ЛР8)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000" },
+    { "key": "requestId", "value": "1" }
+  ],
+  "item": [
+    {
+      "name": "1. POST создать (ожидается 201)",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('201 Created', function () { pm.response.to.have.status(201); });",
+        "var body = pm.response.json();",
+        "pm.test('есть id, number, status New', function () { pm.expect(body.id).to.be.a('number'); pm.expect(body.number).to.be.a('string'); pm.expect(body.status).to.eql('New'); });",
+        "pm.collectionVariables.set('requestId', body.id);"
+      ] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"title\":\"Нужна консультация бухгалтера по отчётности\",\"categoryId\":1,\"description\":\"ИП, нужна помощь перед сдачей отчёта за квартал\"}" },
+        "url": { "raw": "{{baseUrl}}/api/requests", "host": ["{{baseUrl}}"], "path": ["api", "requests"] }
+      }
+    },
+    {
+      "name": "2. POST короткий title (ожидается 400)",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('400 Bad Request', function () { pm.response.to.have.status(400); });"
+      ] } }],
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"title\":\"abc\",\"categoryId\":1,\"description\":\"Описание достаточной длины\"}" },
+        "url": { "raw": "{{baseUrl}}/api/requests", "host": ["{{baseUrl}}"], "path": ["api", "requests"] }
+      }
+    },
+    {
+      "name": "3. GET список (ожидается 200)",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('200 OK', function () { pm.response.to.have.status(200); });",
+        "pm.test('ответ — массив', function () { pm.expect(pm.response.json()).to.be.an('array'); });"
+      ] } }],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "{{baseUrl}}/api/requests", "host": ["{{baseUrl}}"], "path": ["api", "requests"] }
+      }
+    },
+    {
+      "name": "4. GET по id (ожидается 200)",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('200 OK', function () { pm.response.to.have.status(200); });"
+      ] } }],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "{{baseUrl}}/api/requests/{{requestId}}", "host": ["{{baseUrl}}"], "path": ["api", "requests", "{{requestId}}"] }
+      }
+    },
+    {
+      "name": "5. GET несуществующий id (ожидается 404)",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('404 Not Found', function () { pm.response.to.have.status(404); });"
+      ] } }],
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": { "raw": "{{baseUrl}}/api/requests/999999", "host": ["{{baseUrl}}"], "path": ["api", "requests", "999999"] }
+      }
+    },
+    {
+      "name": "6. PATCH status без исполнителя (ожидается 409)",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('409 Conflict', function () { pm.response.to.have.status(409); });"
+      ] } }],
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"status\":\"InProgress\"}" },
+        "url": { "raw": "{{baseUrl}}/api/requests/{{requestId}}/status", "host": ["{{baseUrl}}"], "path": ["api", "requests", "{{requestId}}", "status"] }
+      }
+    },
+    {
+      "name": "7. PATCH assignee (ожидается 200)",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('200 OK', function () { pm.response.to.have.status(200); });",
+        "pm.test('исполнитель назначен', function () { pm.expect(pm.response.json().assigneeUserId).to.eql(5); });"
+      ] } }],
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"assigneeUserId\":5}" },
+        "url": { "raw": "{{baseUrl}}/api/requests/{{requestId}}/assignee", "host": ["{{baseUrl}}"], "path": ["api", "requests", "{{requestId}}", "assignee"] }
+      }
+    },
+    {
+      "name": "8. PATCH status InProgress после назначения (ожидается 200)",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('200 OK', function () { pm.response.to.have.status(200); });",
+        "pm.test('статус InProgress', function () { pm.expect(pm.response.json().status).to.eql('InProgress'); });"
+      ] } }],
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"status\":\"InProgress\"}" },
+        "url": { "raw": "{{baseUrl}}/api/requests/{{requestId}}/status", "host": ["{{baseUrl}}"], "path": ["api", "requests", "{{requestId}}", "status"] }
+      }
+    },
+    {
+      "name": "9. PATCH status неизвестный (ожидается 400)",
+      "event": [{ "listen": "test", "script": { "type": "text/javascript", "exec": [
+        "pm.test('400 Bad Request', function () { pm.response.to.have.status(400); });"
+      ] } }],
+      "request": {
+        "method": "PATCH",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": { "mode": "raw", "raw": "{\"status\":\"Done\"}" },
+        "url": { "raw": "{{baseUrl}}/api/requests/{{requestId}}/status", "host": ["{{baseUrl}}"], "path": ["api", "requests", "{{requestId}}", "status"] }
+      }
+    }
+  ]
+}
