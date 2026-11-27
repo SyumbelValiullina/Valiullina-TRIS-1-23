@@ -49,3 +49,18 @@ dotnet run
 Данные пока хранятся в памяти: после перезапуска сервера они пропадают. База появится в ЛР9.
 
 Коллекция запросов: docs/api-collection/requests.postman_collection.json
+
+
+## База данных (PostgreSQL, ЛР9)
+
+Файлы в папке db: schema.sql (схема), seed.sql (учебные данные), queries.sql (запросы).
+
+*Внимание: так как порт 5432 был занят, Postgres.app запущен на порту 5433. Поэтому во всех командах используется флаг `-p 5433`.*
+
+createdb -p 5433 course_requests
+psql -p 5433 -d course_requests -f db/schema.sql
+psql -p 5433 -d course_requests -f db/seed.sql
+psql -p 5433 -d course_requests -f db/queries.sql
+
+Схему можно запускать повторно: schema.sql сам удаляет свои таблицы.
+Пароли и дампы с локальными пользователями в репозиторий не кладутся.
