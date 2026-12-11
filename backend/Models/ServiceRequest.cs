@@ -9,4 +9,5 @@ public class ServiceRequest
     public int CategoryId { get; set; }
     public string Status { get; set; } = RequestStatus.New;
     public int? AssigneeUserId { get; set; }
+    public int? CreatedByUserId { get; set; }
 }

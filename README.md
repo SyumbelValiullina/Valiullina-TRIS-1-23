@@ -64,3 +64,50 @@ psql -p 5433 -d course_requests -f db/queries.sql
 
 Схему можно запускать повторно: schema.sql сам удаляет свои таблицы.
 Пароли и дампы с локальными пользователями в репозиторий не кладутся.
+
+## Авторизация и роли (ЛР11)
+
+Для авторизации используется JWT Bearer.
+
+Пароли обрабатываются через ASP.NET Identity PasswordHasher и хранятся в PostgreSQL в виде хэшей.
+
+### Учебные пользователи
+
+| Логин | Роль | Учебный пароль |
+|---|---|---|
+| customer1 | Customer | Passw0rd! |
+| manager1 | Manager | Passw0rd! |
+| executor1 | Executor | Passw0rd! |
+| executor2 | Executor | Passw0rd! |
+
+### Запуск Backend
+
+Из папки `backend`:
+
+```bash
+dotnet restore
+dotnet run
+```
+
+### Запуск Frontend
+
+Из папки `frontend`:
+
+```bash
+npm install
+npm run dev
+```
+
+### Вход
+
+Авторизация выполняется через `POST /api/auth/login`.
+
+Для защищённых API-запросов передаётся заголовок:
+
+```http
+Authorization: Bearer <token>
+```
+
+Матрица ролей: `docs/role-matrix.md`
+
+Отчёт: `docs/reports/lab-11.md`
