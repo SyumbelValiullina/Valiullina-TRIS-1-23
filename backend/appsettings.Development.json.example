@@ -1,0 +1,11 @@
+{
+  "ConnectionStrings": {
+    "Default": "Host=localhost;Port=5433;Database=course_requests;Username=YOUR_USERNAME;Password=YOUR_PASSWORD"
+  },
+  "Logging": {
+    "LogLevel": {
+      "Default": "Information",
+      "Microsoft.AspNetCore": "Warning"
+    }
+  }
+}
