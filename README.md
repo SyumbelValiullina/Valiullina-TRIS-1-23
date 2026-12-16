@@ -111,3 +111,15 @@ Authorization: Bearer <token>
 Матрица ролей: `docs/role-matrix.md`
 
 Отчёт: `docs/reports/lab-11.md`
+
+## Сквозная сборка (ЛР12)
+
+Стенд: Vue на 5173, ASP.NET Core на 5000, PostgreSQL на 5433 (база `course_requests`).
+
+Данные хранятся в PostgreSQL — после перезапуска API заявки сохраняются.
+
+Сценарий проверки: Customer создаёт → Manager назначает исполнителя → Executor переводит в InProgress. Один и тот же ID виден в UI, Network и SQL.
+
+- Приёмочная проверка: `docs/acceptance-check.md`
+- Известные дефекты: `docs/known-defects.md`
+- Отчёт: `docs/reports/lab-12.md`
